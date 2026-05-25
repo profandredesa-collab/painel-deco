@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel André</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<main id="loginScreen" class="login-screen">
+  <section class="login-card">
+    <span class="badge">PAINEL ANDRÉ</span>
+    <h1>Entrar</h1>
+    <p>Seu painel pessoal de tarefas, alertas e compromissos.</p>
+
+    <label>E-mail</label>
+    <input id="email" type="email" placeholder="seu email">
+
+    <label>Senha</label>
+    <input id="senha" type="password" placeholder="sua senha">
+
+    <button class="btn-primary full" onclick="entrar()">Entrar</button>
+    <small id="loginMsg"></small>
+  </section>
+</main>
+
+<main id="appScreen" class="hidden">
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">PAINEL ANDRÉ</span>
+        <h1>Meu painel de tarefas</h1>
+        <p>Organização simples com login, alertas e prioridades.</p>
+      </div>
+      <div class="top-buttons">
+        <button onclick="pedirPermissao()">Ativar notificações</button>
+        <button onclick="abrirModal()">+ Nova tarefa</button>
+        <button class="btn-ghost" onclick="sair()">Sair</button>
+      </div>
+    </header>
+
+    <section class="dashboard">
+      <div class="card hoje"><h2 id="hoje">0</h2><p>Hoje</p></div>
+      <div class="card urgente"><h2 id="urgentes">0</h2><p>Urgentes</p></div>
+      <div class="card atrasada"><h2 id="atrasadas">0</h2><p>Atrasadas</p></div>
+      <div class="card concluida"><h2 id="concluidas">0</h2><p>Concluídas</p></div>
+    </section>
+
+    <section id="alertBox" class="alert-box hidden"></section>
+
+    <section class="atalhos">
+      <button class="chip active" onclick="aplicarAtalho('todos', this)">Todas</button>
+      <button class="chip" onclick="aplicarAtalho('hoje', this)">Hoje</button>
+      <button class="chip" onclick="aplicarAtalho('urgente', this)">Urgentes</button>
+      <button class="chip" onclick="aplicarAtalho('atrasada', this)">Atrasadas</button>
+      <button class="chip" onclick="aplicarAtalho('alerta', this)">Com alerta</button>
+      <button class="chip" onclick="aplicarAtalho('concluido', this)">Concluídas</button>
+    </section>
+
+    <section class="filters">
+      <input id="busca" placeholder="Buscar tarefa..." oninput="renderizar()">
+      <select id="filtroPrioridade" onchange="renderizar()">
+        <option value="">Todas as prioridades</option>
+        <option value="urgente">Urgente</option>
+        <option value="importante">Importante</option>
+        <option value="depois">Depois</option>
+      </select>
+      <select id="filtroStatus" onchange="renderizar()">
+        <option value="">Todos os status</option>
+        <option value="pendente">Pendente</option>
+        <option value="andamento">Em andamento</option>
+        <option value="concluido">Concluído</option>
+      </select>
+    </section>
+
+    <div id="lista"></div>
+  </div>
+</main>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="modalTitulo">Nova tarefa</h2>
+      <button class="icon" onclick="fecharModal()">×</button>
+    </div>
+
+    <input type="hidden" id="tarefaId">
+
+    <label>O que preciso fazer?</label>
+    <input id="titulo" placeholder="Ex.: pagar boleto, responder mensagem, levar documento...">
+
+    <label>Observações</label>
+    <textarea id="obs" placeholder="Detalhes importantes"></textarea>
+
+    <div class="grid">
+      <div>
+        <label>Data</label>
+        <input id="data" type="date">
+      </div>
+      <div>
+        <label>Hora</label>
+        <input id="hora" type="time">
+      </div>
+      <div>
+        <label>Prioridade</label>
+        <select id="prioridade">
+          <option value="urgente">🔴 Urgente</option>
+          <option value="importante">🟡 Importante</option>
+          <option value="depois">🔵 Depois</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label>Status</label>
+        <select id="status">
+          <option value="pendente">Pendente</option>
+          <option value="andamento">Em andamento</option>
+          <option value="concluido">Concluído</option>
+        </select>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="alerta">
+        Ativar alerta nessa data/hora
+      </label>
+    </div>
+
+    <label>Anexo opcional</label>
+    <input type="file" id="arquivo">
+
+    <div class="acoes">
+      <button class="btn-ghost" onclick="fecharModal()">Cancelar</button>
+      <button id="btnSalvar" onclick="salvar()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden">
+  <strong>🔔 Lembrete</strong>
+  <p id="toastTexto"></p>
+  <button onclick="fecharToast()">OK</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
